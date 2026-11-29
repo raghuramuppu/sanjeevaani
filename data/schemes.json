@@ -1,1 +1,42 @@
-{}
+{
+  "_comment": "What to carry and expected cost per insurance answer. OPD fees are illustrative demo values. PM-JAY covers hospitalisation up to Rs 5 lakh per family per year.",
+  "pmjay": {
+    "label_en": "Ayushman Bharat PM-JAY",
+    "documents": {
+      "hi": ["आयुष्मान कार्ड", "आधार कार्ड", "पुरानी पर्चियाँ और रिपोर्ट"],
+      "te": ["ఆయుష్మాన్ కార్డు", "ఆధార్ కార్డు", "పాత చీటీలు, రిపోర్టులు"],
+      "en": ["Ayushman card", "Aadhaar card", "Old prescriptions and reports"]
+    },
+    "cost": {
+      "hi": "OPD पर्ची ₹10। भर्ती होने पर इलाज आयुष्मान (PM-JAY) में मुफ़्त, ₹5 लाख तक।",
+      "te": "OPD చీటీ ₹10. ఆసుపత్రిలో చేరితే ఆయుష్మాన్ (PM-JAY) కింద ఉచితం, ₹5 లక్షల వరకు.",
+      "en": "OPD slip ₹10. If admitted, treatment is free under PM-JAY, up to ₹5 lakh."
+    }
+  },
+  "esic": {
+    "label_en": "ESIC",
+    "documents": {
+      "hi": ["ESIC ई-पहचान कार्ड", "आधार कार्ड", "पुरानी पर्चियाँ और रिपोर्ट"],
+      "te": ["ESIC ఈ-పెహ్చాన్ కార్డు", "ఆధార్ కార్డు", "పాత చీటీలు, రిపోర్టులు"],
+      "en": ["ESIC e-Pehchan card", "Aadhaar card", "Old prescriptions and reports"]
+    },
+    "cost": {
+      "hi": "ESIC में इलाज और दवा मुफ़्त।",
+      "te": "ESIC లో చికిత్స, మందులు ఉచితం.",
+      "en": "Treatment and medicines are free under ESIC."
+    }
+  },
+  "none": {
+    "label_en": "No insurance card",
+    "documents": {
+      "hi": ["आधार कार्ड", "पुरानी पर्चियाँ और रिपोर्ट"],
+      "te": ["ఆధార్ కార్డు", "పాత చీటీలు, రిపోర్టులు"],
+      "en": ["Aadhaar card", "Old prescriptions and reports"]
+    },
+    "cost": {
+      "hi": "OPD पर्ची ₹10। कुछ जाँचों का खर्च अलग हो सकता है। आयुष्मान कार्ड के लिए अस्पताल में आयुष्मान मित्र से पूछें।",
+      "te": "OPD చీటీ ₹10. కొన్ని పరీక్షలకు వేరే ఖర్చు ఉండవచ్చు. ఆయుష్మాన్ కార్డు కోసం ఆసుపత్రిలో ఆయుష్మాన్ మిత్రను అడగండి.",
+      "en": "OPD slip ₹10. Some tests may cost extra. Ask the Ayushman Mitra at the hospital about getting an Ayushman card."
+    }
+  }
+}

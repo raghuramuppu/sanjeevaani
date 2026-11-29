@@ -1,1 +1,50 @@
-{}
+{
+  "_comment": "DEMO DATA. Fictional hospitals, rooms and floors for the hackathon demo.",
+  "floors": {
+    "hi": ["भूतल (ग्राउंड फ़्लोर)", "पहली मंज़िल", "दूसरी मंज़िल"],
+    "te": ["గ్రౌండ్ ఫ్లోర్", "మొదటి అంతస్తు", "రెండో అంతస్తు"],
+    "en": ["Ground floor", "First floor", "Second floor"]
+  },
+  "department_names": {
+    "General Medicine": { "hi": "सामान्य चिकित्सा (मेडिसिन)", "te": "జనరల్ మెడిసిన్", "en": "General Medicine" },
+    "Cardiology": { "hi": "हृदय रोग (कार्डियोलॉजी)", "te": "గుండె విభాగం (కార్డియాలజీ)", "en": "Cardiology (heart)" },
+    "Orthopaedics": { "hi": "हड्डी रोग (ऑर्थो)", "te": "ఎముకల విభాగం (ఆర్థో)", "en": "Orthopaedics (bones)" },
+    "Gynaecology": { "hi": "स्त्री रोग", "te": "స్త్రీల వైద్య విభాగం", "en": "Gynaecology (women's health)" },
+    "Paediatrics": { "hi": "बाल रोग", "te": "పిల్లల విభాగం", "en": "Paediatrics (children)" },
+    "ENT": { "hi": "नाक, कान, गला (ENT)", "te": "ముక్కు, చెవి, గొంతు (ENT)", "en": "ENT (ear, nose, throat)" },
+    "Dermatology": { "hi": "त्वचा रोग", "te": "చర్మ విభాగం", "en": "Dermatology (skin)" },
+    "Ophthalmology": { "hi": "आँख विभाग", "te": "కంటి విభాగం", "en": "Ophthalmology (eyes)" }
+  },
+  "hospitals": [
+    {
+      "id": "district",
+      "accepts": ["pmjay", "none"],
+      "name": { "hi": "जन सेवा ज़िला अस्पताल", "te": "జన సేవ జిల్లా ఆసుపత్రి", "en": "Jan Seva District Hospital" },
+      "departments": {
+        "General Medicine": { "room": "12", "floor": 0 },
+        "Cardiology": { "room": "21", "floor": 1 },
+        "Orthopaedics": { "room": "14", "floor": 0 },
+        "Gynaecology": { "room": "31", "floor": 2 },
+        "Paediatrics": { "room": "8", "floor": 0 },
+        "ENT": { "room": "24", "floor": 1 },
+        "Dermatology": { "room": "26", "floor": 1 },
+        "Ophthalmology": { "room": "28", "floor": 1 }
+      }
+    },
+    {
+      "id": "esic",
+      "accepts": ["esic"],
+      "name": { "hi": "ESIC अस्पताल", "te": "ESIC ఆసుపత్రి", "en": "ESIC Hospital" },
+      "departments": {
+        "General Medicine": { "room": "3", "floor": 0 },
+        "Cardiology": { "room": "17", "floor": 1 },
+        "Orthopaedics": { "room": "5", "floor": 0 },
+        "Gynaecology": { "room": "19", "floor": 1 },
+        "Paediatrics": { "room": "7", "floor": 0 },
+        "ENT": { "room": "11", "floor": 1 },
+        "Dermatology": { "room": "12", "floor": 1 },
+        "Ophthalmology": { "room": "14", "floor": 1 }
+      }
+    }
+  ]
+}

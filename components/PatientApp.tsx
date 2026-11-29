@@ -4,11 +4,12 @@ import MicButton, { type MicState } from "./MicButton";
 import DemoBadge from "./DemoBadge";
 import EmergencyScreen from "./EmergencyScreen";
 import { canListen, speak, startListening, stopSpeaking, useHealth, type ListenSession } from "@/lib/client/voice";
-import { t } from "@/lib/i18n";
-import { LANGS, type Lang, type Visit } from "@/lib/types";
+import RoutingCard from "./RoutingCard";
+import { INSURANCE_KEYS, t } from "@/lib/i18n";
+import { LANGS, type Insurance, type Lang, type Visit } from "@/lib/types";
 import script from "@/data/demo-script.json";
 
-type Step = "lang" | "intake" | "emergency" | "insurance";
+type Step = "lang" | "intake" | "emergency" | "insurance" | "routed";
 
 export default function PatientApp() {
   const health = useHealth();
@@ -88,9 +89,10 @@ export default function PatientApp() {
     }
   };
 
-  const send = async () => {
-    if (!visit || !pending) return;
-    const text = pending;
+  const send = async (choice?: Insurance) => {
+    if (!visit || (!pending && !choice)) return;
+    const text = choice ? "" : pending;
+    stopSpeaking();
     setPending("");
     setMic("thinking");
     answers.current++;
@@ -99,7 +101,7 @@ export default function PatientApp() {
       const res = await fetch("/api/agent", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ task, visitId: visit.id, text }),
+        body: JSON.stringify({ task, visitId: visit.id, text, choice }),
       });
       const out = await res.json();
       if (!res.ok) throw new Error(out.error);
@@ -109,6 +111,7 @@ export default function PatientApp() {
       setMic("idle");
       if (out.step === "emergency") setStep("emergency");
       else if (out.step === "insurance") setStep("insurance");
+      else if (out.step === "routed") setStep("routed");
       say(out.say, lang);
     } catch {
       setMic("idle");
@@ -183,7 +186,7 @@ export default function PatientApp() {
               <div className="text-lg text-gray-600">{t(lang, "youSaid")}</div>
               <div className="text-2xl font-medium">{pending}</div>
               <div className="mt-4 grid grid-cols-2 gap-3">
-                <button type="button" onClick={send} className="rounded-xl bg-green-700 py-5 text-2xl font-bold text-white">
+                <button type="button" onClick={() => send()} className="rounded-xl bg-green-700 py-5 text-2xl font-bold text-white">
                   ✓ {t(lang, "ok")}
                 </button>
                 <button type="button" onClick={onStart} className="rounded-xl bg-gray-200 py-5 text-2xl font-bold">
@@ -199,8 +202,37 @@ export default function PatientApp() {
               {isDemoVoice && <p className="text-base text-gray-600">{t(lang, "demoHint")}</p>}
             </>
           )}
+          {step === "insurance" && !pending && (
+            <div className="grid w-full gap-3">
+              {INSURANCE_KEYS.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  disabled={mic === "thinking"}
+                  onClick={() => send(k)}
+                  className="rounded-2xl border-4 border-gray-300 bg-white py-4 text-2xl font-bold shadow"
+                >
+                  {k === "pmjay" ? "🟩 " : k === "esic" ? "🟦 " : "✖️ "}
+                  {t(lang, `ins_${k}`)}
+                </button>
+              ))}
+            </div>
+          )}
           <p className="text-lg text-gray-600">{t(lang, "notDiagnosis")}</p>
         </section>
+      )}
+
+      {step === "routed" && visit?.routing && (
+        <RoutingCard lang={lang} routing={visit.routing} onRepeat={() => say(visit.routing!.spoken, lang)} />
+      )}
+      {step === "routed" && (
+        <>
+          <p className="text-2xl font-semibold">{t(lang, "waitingDoctor")}</p>
+          <p className="text-lg text-gray-600">{t(lang, "notDiagnosis")}</p>
+          <button type="button" onClick={restart} className="text-lg text-gray-500 underline">
+            {t(lang, "restart")}
+          </button>
+        </>
       )}
     </main>
   );

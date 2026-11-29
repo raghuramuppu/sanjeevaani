@@ -6,7 +6,9 @@ import { claudeTriage } from "@/lib/providers/claude";
 import { demoTriage } from "@/lib/providers/demo";
 import { overLimit } from "@/lib/ratelimit";
 import { t } from "@/lib/i18n";
-import type { Triage, Visit } from "@/lib/types";
+import { parseInsurance } from "@/lib/insurance";
+import { buildRouting } from "@/lib/routing";
+import type { Insurance, Triage, Visit } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -28,9 +30,33 @@ export async function POST(req: Request) {
     case "intake":
       if (!text) return NextResponse.json({ error: "no text" }, { status: 400 });
       return intake(req, v, text);
+    case "insurance":
+      return insurance(v, text, body?.choice);
     default:
       return NextResponse.json({ error: "unknown task" }, { status: 400 });
   }
+}
+
+function insurance(v: Visit, text: string, choice: unknown) {
+  if (v.status !== "insurance") return reply(v, "", v.agentSource ?? "demo", "not at insurance step");
+  let ins: Insurance | null =
+    choice === "pmjay" || choice === "esic" || choice === "none" ? choice : text ? parseInsurance(text) : null;
+  addTurn(v, "patient", text || `[tapped: ${choice}]`);
+  if (!ins) {
+    if (v.insuranceTries < 1) {
+      v.insuranceTries++;
+      const say = t(v.lang, "insuranceUnclear");
+      addTurn(v, "assistant", say);
+      return reply(v, say, "demo");
+    }
+    ins = "none";
+  }
+  v.insurance = ins;
+  v.routing = buildRouting(v.triage?.department ?? "General Medicine", ins, v.lang);
+  v.status = "routed";
+  const say = `${v.routing.spoken} ${t(v.lang, "waitingDoctor")}`;
+  addTurn(v, "assistant", say);
+  return reply(v, say, v.agentSource ?? "demo");
 }
 
 async function intake(req: Request, v: Visit, text: string) {

@@ -4,10 +4,12 @@ import type { Lang } from "@/lib/types";
 
 export default function EmergencyScreen({
   lang,
+  notified,
   onRepeat,
   onRestart,
 }: {
   lang: Lang;
+  notified?: string;
   onRepeat: () => void;
   onRestart: () => void;
 }) {
@@ -27,6 +29,9 @@ export default function EmergencyScreen({
       >
         📞 {t(lang, "callNow")}
       </a>
+      {notified && (
+        <p className="rounded-full bg-red-900 px-4 py-2 text-xl font-semibold">👨 {t(lang, "familyChip", { name: notified })}</p>
+      )}
       <div className="flex gap-3">
         <button type="button" onClick={onRepeat} className="rounded-xl bg-red-900 px-5 py-3 text-xl">
           🔊 {t(lang, "listenAgain")}

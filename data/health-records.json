@@ -1,0 +1,21 @@
+{
+  "_comment": "DEMO health records (fictional). In production this lookup would go through ABDM / NHA (ABHA, PM-JAY beneficiary check). Keyed by 10-digit mobile number.",
+  "records": {
+    "9876500001": {
+      "name": "Savitri Devi",
+      "age": 64,
+      "insurance": "pmjay",
+      "scheme": "Ayushman Bharat PM-JAY",
+      "status": "active",
+      "cardMasked": "XXXX-XXXX-4521"
+    },
+    "9876500002": {
+      "name": "Lakshmi Bai",
+      "age": 71,
+      "insurance": "esic",
+      "scheme": "ESIC",
+      "status": "active",
+      "cardMasked": "XXXXXX-7710"
+    }
+  }
+}

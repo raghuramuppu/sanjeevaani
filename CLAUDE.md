@@ -1,4 +1,6 @@
-# Voice Omni — build guide for Claude Code
+# SanjeeVaani (formerly Voice Omni) — build guide for Claude Code
+
+> Update 2026-11-29: the flow changed after Phase 5. A family member (Ramesh) sets the app up once on /setup; the patient's insurance comes pre-filled from her (demo) health record, so the app no longer asks her about insurance; the family gets in-app alerts on /family; the doctor screen shows a patient only after intake is finished. The standing instruction is to proceed with the approved plan without asking for approvals.
 
 Hackathon: Wispr Flow x Scaler "Build for Bharat", Round 2. Theme: Healthcare access.
 Deadline: submit by 30 Nov 2026, 11:59 PM IST (target 8 PM). Solo builder.

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { addTurn, createVisit, getVisit, listVisits, saveVisit } from "@/lib/store";
+import { addTurn, createVisit, getProfile, getVisit, listVisits, saveVisit } from "@/lib/store";
 import { t } from "@/lib/i18n";
 import { LANGS, type Lang } from "@/lib/types";
 
@@ -15,12 +15,21 @@ export async function GET(req: Request) {
   return NextResponse.json(await listVisits());
 }
 
-// POST {lang} -> new visit with the greeting as the first assistant turn
+// POST {lang, profileId?} -> new visit with the greeting as the first assistant turn.
+// With a profile (set up earlier by the family) the visit carries her name and insurance from the health record.
 export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
-  const lang: Lang = (LANGS as string[]).includes(body?.lang) ? body.lang : "hi";
+  const profile = await getProfile(body?.profileId);
+  const lang: Lang = (LANGS as string[]).includes(body?.lang) ? body.lang : (profile?.lang ?? "hi");
   const v = await createVisit(lang);
-  addTurn(v, "assistant", t(lang, "greet"));
+  if (profile) {
+    v.profileId = profile.id;
+    v.patientName = profile.name;
+    v.patientAge = profile.age;
+    v.insurance = profile.insurance;
+    v.insuranceSource = profile.insuranceSource;
+  }
+  addTurn(v, "assistant", profile ? t(lang, "greetNamed", { name: profile.name.split(" ")[0] }) : t(lang, "greet"));
   await saveVisit(v);
   return NextResponse.json(v);
 }

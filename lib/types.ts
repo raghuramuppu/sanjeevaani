@@ -90,8 +90,45 @@ export interface Turn {
 
 export type VisitStatus = "intake" | "emergency" | "insurance" | "routed" | "prescribed";
 
+export type AlertKind = "unwell" | "emergency" | "medicines";
+
+export interface Alert {
+  id: string;
+  at: number;
+  level: "info" | "urgent";
+  kind: AlertKind;
+  visitId: string;
+  title: string;
+  body: string;
+}
+
+export interface FamilyMember {
+  name: string;
+  mobile: string;
+  relation: string;
+}
+
+export interface Profile {
+  id: string;
+  createdAt: number;
+  name: string;
+  age: number;
+  mobile: string;
+  lang: Lang;
+  insurance: Insurance;
+  insuranceSource: "health_record" | "family";
+  cardMasked?: string;
+  family: FamilyMember[];
+  alerts: Alert[];
+}
+
 export interface Visit {
   id: string;
+  profileId?: string;
+  patientName?: string;
+  patientAge?: number;
+  insuranceSource?: "health_record" | "family";
+  familyNotified?: string;
   createdAt: number;
   lang: Lang;
   status: VisitStatus;

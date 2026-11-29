@@ -1,10 +1,27 @@
 "use client";
 import { t } from "@/lib/i18n";
-import type { Lang, Routing } from "@/lib/types";
+import type { Insurance, Lang, Routing } from "@/lib/types";
 
-export default function RoutingCard({ lang, routing, onRepeat }: { lang: Lang; routing: Routing; onRepeat: () => void }) {
+export default function RoutingCard({
+  lang,
+  routing,
+  insurance,
+  fromRecord,
+  onRepeat,
+}: {
+  lang: Lang;
+  routing: Routing;
+  insurance?: Insurance;
+  fromRecord?: boolean;
+  onRepeat: () => void;
+}) {
   return (
     <section className="w-full rounded-3xl border-4 border-green-700 bg-green-50 p-5 text-left shadow-lg">
+      {fromRecord && insurance && (
+        <div className="mb-3 rounded-xl bg-white px-3 py-2 text-lg font-semibold text-green-800">
+          ✓ {t(lang, `ins_${insurance}`)} · {t(lang, "recordTag")}
+        </div>
+      )}
       <div className="text-lg text-gray-600">🏥 {t(lang, "goTo")}</div>
       <div className="text-3xl font-bold">{routing.hospital}</div>
       <div className="mt-1 text-sm text-gray-500">demo data</div>

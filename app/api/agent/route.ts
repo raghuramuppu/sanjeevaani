@@ -8,6 +8,8 @@ import { overLimit } from "@/lib/ratelimit";
 import { t } from "@/lib/i18n";
 import { parseInsurance } from "@/lib/insurance";
 import { buildRouting } from "@/lib/routing";
+import { finishIntake } from "@/lib/flow";
+import { notifyFamily } from "@/lib/alerts";
 import { MED_TIMES, type Insurance, type Prescription, type Triage, type Visit } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +43,7 @@ export async function POST(req: Request) {
       if (!v.prescriptionDraft) return NextResponse.json({ error: "no draft" }, { status: 400 });
       v.prescription = v.prescriptionDraft;
       v.status = "prescribed";
+      await notifyFamily("medicines", v);
       return reply(v, "", v.agentSource ?? "demo");
     default:
       return NextResponse.json({ error: "unknown task" }, { status: 400 });
@@ -115,10 +118,18 @@ async function intake(req: Request, v: Visit, text: string) {
     return reply(v, tri.next_question, agent, error);
   }
 
-  // 5. Intake done -> insurance question.
-  v.triage = { ...tri, next_question: null };
-  v.status = "insurance";
-  const say = `${tri.patient_message} ${t(v.lang, "insuranceQ")}`.trim();
+  // 5. Intake done. With insurance already on file (family setup / health record) we route straight away,
+  //    otherwise we ask the insurance question. The family is told either way.
+  const preset = !!v.insurance;
+  const draftRouting = preset ? buildRouting(tri.department, v.insurance!, v.lang) : undefined;
+  if (v.profileId) {
+    // alert needs the routing details, so build the visit state first, then notify, then phrase the reply.
+    v.triage = { ...tri, next_question: null };
+    v.routing = draftRouting;
+    const name = await notifyFamily("unwell", v);
+    if (name) v.familyNotified = name;
+  }
+  const say = finishIntake(v, tri, v.familyNotified);
   addTurn(v, "assistant", say);
   return reply(v, say, agent, error);
 }
@@ -156,11 +167,13 @@ function sanitizeRx(rx: Prescription): Prescription {
   };
 }
 
-function emergency(v: Visit, tri: Triage, agent: "claude" | "demo") {
+async function emergency(v: Visit, tri: Triage, agent: "claude" | "demo") {
   v.triage = { ...tri, patient_message: t(v.lang, "emergencySpoken") };
   v.status = "emergency";
   v.agentSource = agent;
-  const say = t(v.lang, "emergencySpoken");
+  const name = await notifyFamily("emergency", v);
+  if (name) v.familyNotified = name;
+  const say = name ? `${t(v.lang, "emergencySpoken")} ${t(v.lang, "familyTold", { name })}` : t(v.lang, "emergencySpoken");
   addTurn(v, "assistant", say);
   return reply(v, say, agent);
 }

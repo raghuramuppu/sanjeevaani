@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import DemoBadge from "./DemoBadge";
 import RxPanel from "./RxPanel";
+import { visibleForDoctor } from "@/lib/flow";
 import type { Visit } from "@/lib/types";
 
 const LANG_EN = { hi: "Hindi", te: "Telugu", en: "English" } as const;
@@ -21,6 +22,7 @@ function ago(ts: number) {
 
 export default function DoctorApp() {
   const [visits, setVisits] = useState<Visit[]>([]);
+  const [describing, setDescribing] = useState(0);
   const [selId, setSelId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -28,7 +30,12 @@ export default function DoctorApp() {
     const load = async () => {
       try {
         const r = await fetch("/api/visit", { cache: "no-store" });
-        if (r.ok && alive) setVisits(await r.json());
+        if (r.ok && alive) {
+          // A patient appears here only once she has finished describing her symptoms.
+          const all: Visit[] = await r.json();
+          setVisits(all.filter(visibleForDoctor));
+          setDescribing(all.filter((v) => !visibleForDoctor(v)).length);
+        }
       } catch {}
     };
     load();
@@ -44,13 +51,19 @@ export default function DoctorApp() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-4" style={{ fontSize: 18 }}>
       <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">OPD — Doctor screen</h1>
+        <h1 className="text-2xl font-bold">SanjeeVaani · OPD doctor screen</h1>
         <DemoBadge />
       </header>
 
+      {describing > 0 && (
+        <p className="mb-3 rounded-lg bg-amber-50 p-3 text-amber-900">
+          🎤 {describing} patient{describing > 1 ? "s are" : " is"} describing symptoms. They will appear here when finished.
+        </p>
+      )}
+
       {visits.length === 0 ? (
         <p className="rounded-lg bg-gray-100 p-6 text-center text-gray-600">
-          No patients yet. Start a visit on the patient screen (<a className="underline" href="/" target="_blank">open</a>).
+          No patients waiting. Patients appear here after they finish describing their symptoms (<a className="underline" href="/" target="_blank">patient screen</a>).
         </p>
       ) : (
         <div className="grid gap-4 md:grid-cols-[260px_1fr]">
@@ -66,6 +79,11 @@ export default function DoctorApp() {
                   <span className="font-mono text-sm">#{v.id}</span>
                   <span className={`rounded px-2 py-0.5 text-xs font-bold uppercase ${STATUS_STYLE[v.status]}`}>{v.status}</span>
                 </div>
+                {v.patientName && (
+                  <div className="truncate font-bold">
+                    {v.patientName}, {v.patientAge}
+                  </div>
+                )}
                 <div className="truncate font-medium">{v.triage?.chief_complaint_en ?? "Intake in progress…"}</div>
                 <div className="text-sm text-gray-500">
                   {LANG_EN[v.lang]} · {ago(v.createdAt)}
@@ -101,8 +119,19 @@ export default function DoctorApp() {
                     <dd className={sel.ruleFlags.length ? "font-bold text-red-700" : ""}>{sel.ruleFlags.join(", ") || "None found"}</dd>
                     <dt className="text-gray-500">Department</dt>
                     <dd>{sel.triage.department}</dd>
+                    {sel.patientName && (
+                      <>
+                        <dt className="text-gray-500">Patient</dt>
+                        <dd className="font-semibold">
+                          {sel.patientName}, {sel.patientAge}
+                        </dd>
+                      </>
+                    )}
                     <dt className="text-gray-500">Insurance</dt>
-                    <dd>{sel.insurance ? INS_EN[sel.insurance] : "—"}</dd>
+                    <dd>
+                      {sel.insurance ? INS_EN[sel.insurance] : "—"}
+                      {sel.insuranceSource === "health_record" ? " (from health record, set up by family)" : ""}
+                    </dd>
                     {sel.routing && (
                       <>
                         <dt className="text-gray-500">Routed to</dt>

@@ -53,15 +53,17 @@ export default function MedicineExplainer({ rx, lang, onRepeat }: { rx: Prescrip
         <h2 className="mb-3 text-3xl font-bold">⏰ {t(lang, "reminders")}</h2>
         <ol className="space-y-3">
           {schedule.map(([slot, meds]) => (
-            <li key={slot} className="flex items-start gap-3 rounded-xl bg-white p-3">
-              <div className="w-24 shrink-0 text-center">
-                <div className="text-4xl">{TIME_CLOCK[slot].icon}</div>
-                <div className="text-xl font-bold">{TIME_CLOCK[slot].clock}</div>
+            <li key={slot} className="rounded-xl bg-white p-3">
+              <div className="flex items-center gap-3">
+                <span className="text-4xl" aria-hidden>
+                  {TIME_CLOCK[slot].icon}
+                </span>
+                <span className="text-3xl font-extrabold">{TIME_CLOCK[slot].clock}</span>
+                <span className="text-2xl font-bold leading-tight">{TIME_LABEL[lang][slot]}</span>
               </div>
-              <div>
-                <div className="text-2xl font-bold">{TIME_LABEL[lang][slot]}</div>
+              <div className="mt-1 space-y-1">
                 {meds.map((m, i) => (
-                  <div key={i} className="text-xl">
+                  <div key={i} className="text-xl leading-snug">
                     {FORM_ICON[m.form]} {m.dose} · {m.looks_like}
                   </div>
                 ))}

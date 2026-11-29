@@ -4,10 +4,11 @@ import MicButton, { type MicState } from "./MicButton";
 import DemoBadge from "./DemoBadge";
 import EmergencyScreen from "./EmergencyScreen";
 import { canListen, speak, startListening, stopSpeaking, useHealth, type ListenSession } from "@/lib/client/voice";
+import { readUrlFlags } from "@/lib/client/device";
 import RoutingCard from "./RoutingCard";
 import MedicineExplainer, { spokenRx } from "./MedicineExplainer";
 import { INSURANCE_KEYS, t } from "@/lib/i18n";
-import { LANGS, type Insurance, type Lang, type Visit } from "@/lib/types";
+import { LANGS, type Insurance, type Lang, type Profile, type Visit } from "@/lib/types";
 import script from "@/data/demo-script.json";
 
 function detectLang(text: string): Lang | null {
@@ -33,12 +34,31 @@ export default function PatientApp() {
   const [demoPath, setDemoPath] = useState<"normal" | "redflag">("normal");
   const [isDemoVoice, setIsDemoVoice] = useState(false);
   const [agentNote, setAgentNote] = useState("");
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [present, setPresent] = useState(false);
   const session = useRef<ListenSession | null>(null);
   const answers = useRef(0);
 
   useEffect(() => {
     canListen().then((s) => setIsDemoVoice(s === "demo"));
   }, [health]);
+
+  // Family setup done earlier on this device -> load her profile (name, language, insurance from health records).
+  useEffect(() => {
+    const flags = readUrlFlags();
+    setPresent(flags.present);
+    if (flags.path === "redflag") setDemoPath("redflag");
+    if (!flags.profile) return;
+    fetch(`/api/profile?id=${flags.profile}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((p: Profile | null) => {
+        if (p) {
+          setProfile(p);
+          setLang(p.lang);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // After routing, wait for the doctor's prescription.
   useEffect(() => {
@@ -73,13 +93,13 @@ export default function PatientApp() {
     const res = await fetch("/api/visit", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lang: l }),
+      body: JSON.stringify({ lang: l, profileId: profile?.id }),
     });
     const v: Visit = await res.json();
     setVisit(v);
     answers.current = 0;
     setStep("intake");
-    say(t(l, "greet"), l);
+    say(v.transcript[0]?.text ?? t(l, "greet"), l); // greeting by name when a profile exists
   };
 
   // Voice language pick: say "हिंदी" / "తెలుగు" / "English".
@@ -178,7 +198,14 @@ export default function PatientApp() {
   };
 
   if (step === "emergency") {
-    return <EmergencyScreen lang={lang} onRepeat={() => speak(t(lang, "emergencySpoken"), lang)} onRestart={restart} />;
+    return (
+      <EmergencyScreen
+        lang={lang}
+        notified={visit?.familyNotified}
+        onRepeat={() => speak(t(lang, "emergencySpoken"), lang)}
+        onRestart={restart}
+      />
+    );
   }
 
   const status =
@@ -190,7 +217,7 @@ export default function PatientApp() {
         extra={
           <>
             {agentNote && <span className="rounded bg-yellow-200 px-2 py-1 font-medium text-yellow-950">{agentNote}</span>}
-            {health?.agent === "demo" && step === "intake" && answers.current === 0 && (
+            {health?.agent === "demo" && !present && step === "intake" && answers.current === 0 && (
               <button
                 type="button"
                 onClick={() => setDemoPath((p) => (p === "normal" ? "redflag" : "normal"))}
@@ -206,6 +233,19 @@ export default function PatientApp() {
 
       {step === "lang" && (
         <section className="flex w-full flex-1 flex-col items-center justify-center gap-6">
+          {profile && (
+            <div className="w-full rounded-2xl border-4 border-green-700 bg-green-50 p-4 text-left">
+              <div className="text-3xl font-bold">
+                {profile.name} · {profile.age}
+              </div>
+              <div className="mt-1 text-xl text-green-900">
+                ✓ {t(profile.lang, `ins_${profile.insurance}`)} · {t(profile.lang, "recordTag")}
+              </div>
+              {profile.family[0] && (
+                <div className="text-xl text-gray-700">👨 {t(profile.lang, "profileFamily", { name: profile.family[0].name })}</div>
+              )}
+            </div>
+          )}
           <h1 className="text-4xl font-bold">{t("hi", "chooseLang")}</h1>
           {LANGS.map((l) => (
             <button
@@ -214,7 +254,7 @@ export default function PatientApp() {
               disabled={mic === "thinking"}
               onClick={() => pickLang(l)}
               className={`w-full rounded-2xl px-6 py-6 text-4xl font-bold shadow-lg ${
-                l === "hi" ? "bg-green-700 text-white ring-8 ring-green-300" : "bg-gray-100 text-gray-900"
+                l === lang ? "bg-green-700 text-white ring-8 ring-green-300" : "bg-gray-100 text-gray-900"
               }`}
             >
               {t(l, "langName")}
@@ -230,6 +270,9 @@ export default function PatientApp() {
             />
             <p className="text-xl text-gray-700">🎤 “हिंदी” / “తెలుగు” / “English”</p>
           </div>
+          <a href="/setup" className="text-lg text-gray-500 underline">
+            {t(lang, "setupLink")}
+          </a>
         </section>
       )}
 
@@ -282,7 +325,18 @@ export default function PatientApp() {
       )}
 
       {step === "routed" && visit?.routing && (
-        <RoutingCard lang={lang} routing={visit.routing} onRepeat={() => say(visit.routing!.spoken, lang)} />
+        <RoutingCard
+          lang={lang}
+          routing={visit.routing}
+          insurance={visit.insurance}
+          fromRecord={visit.insuranceSource === "health_record"}
+          onRepeat={() => say(visit.routing!.spoken, lang)}
+        />
+      )}
+      {step === "routed" && visit?.familyNotified && (
+        <p className="rounded-full bg-blue-100 px-4 py-2 text-xl font-semibold text-blue-900">
+          👨 {t(lang, "familyChip", { name: visit.familyNotified })}
+        </p>
       )}
       {step === "medicines" && visit?.prescription && (
         <>

@@ -2,3 +2,10 @@
 
 html { font-size: 22px; }
 body { background: #fff; color: #111; }
+
+/* New family alert slides in from the top */
+@keyframes sv-slide-in {
+  from { transform: translateY(-24px) scale(0.97); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+.sv-slide-in { animation: sv-slide-in 0.45s ease-out; }

@@ -30,15 +30,13 @@ export default function MedicineExplainer({ rx, lang, onRepeat }: { rx: Prescrip
 
       {rx.medicines.map((m, i) => (
         <article key={i} className="rounded-3xl border-4 border-blue-700 bg-blue-50 p-5 shadow">
-          <div className="flex items-start gap-4">
-            <div className="text-6xl" aria-hidden>
+          <div className="flex items-center gap-3">
+            <div className="shrink-0 text-5xl" aria-hidden>
               {FORM_ICON[m.form] ?? "💊"}
             </div>
-            <div className="flex-1">
-              <div className="text-3xl font-bold leading-tight">{m.looks_like}</div>
-              <div className="mt-1 text-2xl">{m.patient_explanation}</div>
-            </div>
+            <div className="text-3xl font-bold leading-tight">{m.looks_like}</div>
           </div>
+          <div className="mt-2 text-2xl leading-snug">{m.patient_explanation}</div>
           <div className="mt-3 flex flex-wrap gap-2">
             {m.times.map((x) => (
               <span key={x} className="rounded-full bg-white px-3 py-1 text-xl font-semibold">

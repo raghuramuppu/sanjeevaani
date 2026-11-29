@@ -78,7 +78,7 @@ export default function MicButton({
         }
       }}
       onContextMenu={(e) => e.preventDefault()}
-      className={`${dim} ${color} select-none touch-none rounded-full text-white shadow-xl transition-colors focus:outline-none focus-visible:ring-8 focus-visible:ring-yellow-400`}
+      className={`${dim} ${color} shrink-0 select-none touch-none rounded-full text-white shadow-xl transition-colors focus:outline-none focus-visible:ring-8 focus-visible:ring-yellow-400`}
     >
       {state === "thinking" ? "⏳" : state === "listening" ? "⏹" : "🎤"}
     </button>

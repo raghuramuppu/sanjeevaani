@@ -301,7 +301,7 @@ export default function PatientApp() {
               <MicButton state={mic} onStart={onStart} onStop={onStop} label={t(lang, "tapToSpeak")} />
               <p className="text-2xl">{status}</p>
               {heard && <p className="w-full rounded-xl bg-gray-100 p-3 text-2xl">{heard}</p>}
-              {isDemoVoice && <p className="text-base text-gray-600">{t(lang, "demoHint")}</p>}
+              {isDemoVoice && !present && <p className="text-base text-gray-600">{t(lang, "demoHint")}</p>}
             </>
           )}
           {step === "insurance" && !pending && (

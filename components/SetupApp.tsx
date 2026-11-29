@@ -2,7 +2,7 @@
 // Family setup: done once by a family member (typing is fine here, the patient never types).
 // Her insurance details come from the (demo) health record for her mobile number.
 import { useState } from "react";
-import { setFamilyMobile, setProfileId } from "@/lib/client/device";
+import { setFamilyMobile, setProfileId, usePresent } from "@/lib/client/device";
 import type { Insurance, Lang, Profile } from "@/lib/types";
 
 type Rec = { name: string; age: number; insurance: Insurance; scheme: string; status: string; cardMasked: string };
@@ -11,6 +11,7 @@ const field = "w-full rounded-xl border-2 border-gray-300 p-3 text-xl";
 const btn = "w-full rounded-xl bg-green-700 py-4 text-2xl font-bold text-white disabled:opacity-50";
 
 export default function SetupApp() {
+  usePresent(); // remembers ?present=1 for the session so the next page (the patient app) keeps recordings badge-free
   const [step, setStep] = useState(1);
   const [mobile, setMobile] = useState("");
   const [rec, setRec] = useState<Rec | null>(null);

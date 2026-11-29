@@ -108,8 +108,8 @@ export async function speak(text: string, lang: Lang): Promise<void> {
         return;
       }
       const j = await res.json().catch(() => ({}));
-      if (res.status === 503) {
-        setStatus({ ttsSarvamOk: false, ttsReason: j.reason });
+      if (res.status === 503 || res.status === 429) {
+        setStatus({ ttsSarvamOk: false, ttsReason: j.reason ?? "rate_limited" });
         // Same Sarvam account: out of credits for TTS means STT will fail too.
         if (j.reason === "no_credits") setStatus({ sttSarvamOk: false, sttReason: j.reason });
       }
@@ -207,7 +207,8 @@ export async function startListening(
           const res = await fetch("/api/stt", { method: "POST", body: fd });
           const j = await res.json().catch(() => ({}));
           if (res.ok) return { text: String(j.transcript ?? "").trim(), source };
-          if (res.status === 503) setStatus({ sttSarvamOk: false, sttReason: j.reason });
+          if (res.status === 503 || res.status === 429)
+            setStatus({ sttSarvamOk: false, sttReason: j.reason ?? "rate_limited" });
         } catch {}
         return { text: "", source, error: "retry" };
       },

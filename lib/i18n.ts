@@ -6,7 +6,7 @@ export const T: Record<Lang, Dict> = {
   hi: {
     langName: "हिंदी",
     chooseLang: "अपनी भाषा चुनें",
-    chooseLangSpoken: "नमस्ते। हिंदी के लिए हरा बटन दबाएँ।",
+    chooseLangSpoken: "नमस्ते। हिंदी के लिए हरा बटन दबाएँ, या माइक दबाकर अपनी भाषा बोलें।",
     start: "शुरू करें",
     greet: "नमस्ते। मैं आपकी मदद करूँगी। बताइए, आपको क्या तकलीफ़ है?",
     tapToSpeak: "बटन दबाकर बोलें",

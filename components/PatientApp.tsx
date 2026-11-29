@@ -10,7 +10,15 @@ import { INSURANCE_KEYS, t } from "@/lib/i18n";
 import { LANGS, type Insurance, type Lang, type Visit } from "@/lib/types";
 import script from "@/data/demo-script.json";
 
-type Step = "lang" | "intake" | "emergency" | "insurance" | "routed" | "medicines";
+function detectLang(text: string): Lang | null {
+  const s = text.toLowerCase();
+  if (/(तेलुगु|telugu|తెలుగు)/.test(s)) return "te";
+  if (/(इंग्लिश|अंग्रेज|english|ఇంగ్లీష్)/.test(s)) return "en";
+  if (/(हिंदी|हिन्दी|hindi|హిందీ)/.test(s)) return "hi";
+  return null;
+}
+
+type Step ="lang" | "intake" | "emergency" | "insurance" | "routed" | "medicines";
 
 export default function PatientApp() {
   const health = useHealth();
@@ -72,6 +80,25 @@ export default function PatientApp() {
     answers.current = 0;
     setStep("intake");
     say(t(l, "greet"), l);
+  };
+
+  // Voice language pick: say "हिंदी" / "తెలుగు" / "English".
+  const [langMic, setLangMic] = useState<MicState>("idle");
+  const langSession = useRef<ListenSession | null>(null);
+  const startLangVoice = async () => {
+    setLangMic("listening");
+    langSession.current = await startListening("hi", { demoText: "हिंदी", onAutoStop: () => stopLangVoice() });
+  };
+  const stopLangVoice = async () => {
+    const s = langSession.current;
+    langSession.current = null;
+    if (!s) return;
+    setLangMic("thinking");
+    const r = await s.stop();
+    setLangMic("idle");
+    const picked = detectLang(r.text);
+    if (picked) pickLang(picked);
+    else speak(t("hi", "chooseLangSpoken"), "hi");
   };
 
   const demoText = () => {
@@ -193,6 +220,16 @@ export default function PatientApp() {
               {t(l, "langName")}
             </button>
           ))}
+          <div className="mt-2 flex flex-col items-center gap-2">
+            <MicButton
+              size="md"
+              state={langMic}
+              onStart={startLangVoice}
+              onStop={stopLangVoice}
+              label="हिंदी, తెలుగు, English — बोलकर चुनें"
+            />
+            <p className="text-xl text-gray-700">🎤 “हिंदी” / “తెలుగు” / “English”</p>
+          </div>
         </section>
       )}
 

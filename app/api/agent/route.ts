@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { addTurn, getVisit } from "@/lib/store";
+import { addTurn, getVisit, saveVisit } from "@/lib/store";
 import { anthropicKey } from "@/lib/config";
 import { checkRedFlags } from "@/lib/redflags";
 import { claudePrescription, claudeTriage } from "@/lib/providers/claude";
@@ -16,13 +16,15 @@ const MAX_FOLLOWUPS = 3;
 
 type Out = { visit: Visit; step: Visit["status"]; say: string; agent: "claude" | "demo"; error?: string };
 
-function reply(v: Visit, say: string, agent: "claude" | "demo", error?: string) {
+// Every path that changes the visit ends here, so the visit is persisted exactly once per request.
+async function reply(v: Visit, say: string, agent: "claude" | "demo", error?: string) {
+  await saveVisit(v);
   return NextResponse.json({ visit: v, step: v.status, say, agent, error } satisfies Out);
 }
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
-  const v = getVisit(body?.visitId);
+  const v = await getVisit(body?.visitId);
   if (!v) return NextResponse.json({ error: "visit not found" }, { status: 404 });
   const text = String(body?.text ?? "").trim().slice(0, 2000);
 

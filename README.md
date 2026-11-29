@@ -7,7 +7,7 @@ Built for Wispr Flow x Scaler "India Runs on Voice", Round 2 (Healthcare).
 > **Not a diagnosis tool.** The app collects symptoms and shows the way. A doctor always decides. Red flags always escalate to 108.
 
 - **Live:** https://sanjeevaani.vercel.app (patient) · [/setup](https://sanjeevaani.vercel.app/setup) (family setup) · [/family](https://sanjeevaani.vercel.app/family) (family alerts) · [/doctor](https://sanjeevaani.vercel.app/doctor) (doctor). No login. Use Chrome or Edge and allow the microphone.
-- **Demo video:** _TBD_
+- **Demo video:** https://youtu.be/OkL9eGhVk1w
 
 ## Run it
 

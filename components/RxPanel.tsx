@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import MicButton, { type MicState } from "./MicButton";
 import { startListening, useHealth, type ListenSession } from "@/lib/client/voice";
+import { usePresent } from "@/lib/client/device";
 import { TIME_LABEL } from "@/lib/i18n";
 import script from "@/data/demo-script.json";
 import type { Visit } from "@/lib/types";
@@ -9,6 +10,7 @@ import type { Visit } from "@/lib/types";
 /** Doctor dictates the prescription by voice -> AI structures it -> doctor reviews -> sends to patient. */
 export default function RxPanel({ visit }: { visit: Visit }) {
   const health = useHealth();
+  const present = usePresent(); // ?present=1 (video recordings) hides demo-mode notes
   const [text, setText] = useState(visit.dictation ?? "");
   const [mic, setMic] = useState<MicState>("idle");
   const [busy, setBusy] = useState(false);
@@ -54,7 +56,7 @@ export default function RxPanel({ visit }: { visit: Visit }) {
       });
       const out = await r.json();
       if (!r.ok) throw new Error(out.error ?? "failed");
-      if (task === "prescription_draft" && out.agent === "demo")
+      if (task === "prescription_draft" && out.agent === "demo" && !present)
         setNote(
           health?.agent === "claude"
             ? "Claude unavailable — showing the scripted demo prescription."

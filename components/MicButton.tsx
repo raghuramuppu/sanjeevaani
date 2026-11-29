@@ -62,7 +62,11 @@ export default function MicButton({
       disabled={busy}
       onPointerDown={(e) => {
         e.preventDefault();
-        (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+        try {
+          (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+        } catch {
+          /* no active pointer (e.g. synthetic event) — capture is optional */
+        }
         press();
       }}
       onPointerUp={release}

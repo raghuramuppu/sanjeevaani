@@ -5,11 +5,12 @@ import DemoBadge from "./DemoBadge";
 import EmergencyScreen from "./EmergencyScreen";
 import { canListen, speak, startListening, stopSpeaking, useHealth, type ListenSession } from "@/lib/client/voice";
 import RoutingCard from "./RoutingCard";
+import MedicineExplainer, { spokenRx } from "./MedicineExplainer";
 import { INSURANCE_KEYS, t } from "@/lib/i18n";
 import { LANGS, type Insurance, type Lang, type Visit } from "@/lib/types";
 import script from "@/data/demo-script.json";
 
-type Step = "lang" | "intake" | "emergency" | "insurance" | "routed";
+type Step = "lang" | "intake" | "emergency" | "insurance" | "routed" | "medicines";
 
 export default function PatientApp() {
   const health = useHealth();
@@ -30,6 +31,26 @@ export default function PatientApp() {
   useEffect(() => {
     canListen().then((s) => setIsDemoVoice(s === "demo"));
   }, [health]);
+
+  // After routing, wait for the doctor's prescription.
+  useEffect(() => {
+    if (step !== "routed" || !visit) return;
+    const id = setInterval(async () => {
+      try {
+        const r = await fetch(`/api/visit?id=${visit.id}`, { cache: "no-store" });
+        if (!r.ok) return;
+        const v: Visit = await r.json();
+        if (v.prescription) {
+          clearInterval(id);
+          setVisit(v);
+          setStep("medicines");
+          window.scrollTo({ top: 0 });
+          speak(spokenRx(v.prescription, lang), lang);
+        }
+      } catch {}
+    }, 3000);
+    return () => clearInterval(id);
+  }, [step, visit, lang]);
 
   const say = useCallback(async (text: string, l: Lang) => {
     setPrompt(text);
@@ -85,7 +106,7 @@ export default function PatientApp() {
     setPending(r.text);
     if (!hintSpoken) {
       setHintSpoken(true);
-      say(t(lang, "confirmHint"), lang);
+      speak(t(lang, "confirmHint"), lang); // keep the question on screen; hint shown under the card
     }
   };
 
@@ -193,6 +214,7 @@ export default function PatientApp() {
                   ↺ {t(lang, "again")}
                 </button>
               </div>
+              <p className="mt-3 text-lg text-gray-600">{t(lang, "confirmHint")}</p>
             </div>
           ) : (
             <>
@@ -225,9 +247,22 @@ export default function PatientApp() {
       {step === "routed" && visit?.routing && (
         <RoutingCard lang={lang} routing={visit.routing} onRepeat={() => say(visit.routing!.spoken, lang)} />
       )}
+      {step === "medicines" && visit?.prescription && (
+        <>
+          <MedicineExplainer
+            rx={visit.prescription}
+            lang={lang}
+            onRepeat={() => speak(spokenRx(visit.prescription!, lang), lang)}
+          />
+          <button type="button" onClick={restart} className="text-lg text-gray-500 underline">
+            {t(lang, "restart")}
+          </button>
+        </>
+      )}
+
       {step === "routed" && (
         <>
-          <p className="text-2xl font-semibold">{t(lang, "waitingDoctor")}</p>
+          <p className="text-2xl font-semibold">⏳ {t(lang, "waitingDoctor")}</p>
           <p className="text-lg text-gray-600">{t(lang, "notDiagnosis")}</p>
           <button type="button" onClick={restart} className="text-lg text-gray-500 underline">
             {t(lang, "restart")}

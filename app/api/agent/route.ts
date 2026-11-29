@@ -2,13 +2,13 @@ import { NextResponse } from "next/server";
 import { addTurn, getVisit } from "@/lib/store";
 import { anthropicKey } from "@/lib/config";
 import { checkRedFlags } from "@/lib/redflags";
-import { claudeTriage } from "@/lib/providers/claude";
-import { demoTriage } from "@/lib/providers/demo";
+import { claudePrescription, claudeTriage } from "@/lib/providers/claude";
+import { demoPrescription, demoTriage } from "@/lib/providers/demo";
 import { overLimit } from "@/lib/ratelimit";
 import { t } from "@/lib/i18n";
 import { parseInsurance } from "@/lib/insurance";
 import { buildRouting } from "@/lib/routing";
-import type { Insurance, Triage, Visit } from "@/lib/types";
+import { MED_TIMES, type Insurance, type Prescription, type Triage, type Visit } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +32,14 @@ export async function POST(req: Request) {
       return intake(req, v, text);
     case "insurance":
       return insurance(v, text, body?.choice);
+    case "prescription_draft":
+      if (!text) return NextResponse.json({ error: "no dictation" }, { status: 400 });
+      return prescriptionDraft(req, v, text);
+    case "prescription_send":
+      if (!v.prescriptionDraft) return NextResponse.json({ error: "no draft" }, { status: 400 });
+      v.prescription = v.prescriptionDraft;
+      v.status = "prescribed";
+      return reply(v, "", v.agentSource ?? "demo");
     default:
       return NextResponse.json({ error: "unknown task" }, { status: 400 });
   }
@@ -111,6 +119,39 @@ async function intake(req: Request, v: Visit, text: string) {
   const say = `${tri.patient_message} ${t(v.lang, "insuranceQ")}`.trim();
   addTurn(v, "assistant", say);
   return reply(v, say, agent, error);
+}
+
+async function prescriptionDraft(req: Request, v: Visit, dictation: string) {
+  v.dictation = dictation;
+  let rx: Prescription;
+  let agent: "claude" | "demo" = "demo";
+  let error: string | undefined;
+  if (anthropicKey() && !overLimit(req, "ai")) {
+    try {
+      rx = await claudePrescription(dictation, v.lang, v.triage?.chief_complaint_en);
+      agent = "claude";
+    } catch (e) {
+      console.error("[agent] claude prescription failed, using demo:", (e as Error).message);
+      error = "claude_failed";
+      rx = demoPrescription(v.lang);
+    }
+  } else {
+    rx = demoPrescription(v.lang);
+  }
+  v.prescriptionDraft = sanitizeRx(rx);
+  return reply(v, "", agent, error);
+}
+
+function sanitizeRx(rx: Prescription): Prescription {
+  return {
+    medicines: rx.medicines.slice(0, 10).map((m) => ({
+      ...m,
+      times: m.times.filter((x) => (MED_TIMES as string[]).includes(x)),
+      days: Math.min(Math.max(Math.round(m.days) || 5, 1), 90),
+    })),
+    advice_patient_language: rx.advice_patient_language ?? "",
+    follow_up_days: Math.min(Math.max(Math.round(rx.follow_up_days) || 0, 0), 180),
+  };
 }
 
 function emergency(v: Visit, tri: Triage, agent: "claude" | "demo") {

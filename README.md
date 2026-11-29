@@ -3,11 +3,11 @@
 A voice-first hospital companion for elderly, low-literacy patients in India.
 The patient never types. They speak in **Hindi** (default), **Telugu** or **English**, and the app speaks back.
 
-Built for Wispr Flow x Scaler "Build for Bharat", Round 2 (Healthcare access).
+Built for Wispr Flow x Scaler "India Runs on Voice", Round 2 (Healthcare).
 
 > **Not a diagnosis tool.** The app collects symptoms and shows the way. A doctor always decides. Red flags always escalate to 108.
 
-- **Live:** _TBD_
+- **Live:** https://voice-omni.vercel.app (patient) · https://voice-omni.vercel.app/doctor (doctor). No login. Use Chrome or Edge and allow the microphone. The live site runs in demo mode (scripted replies, browser voice), shown by the yellow badge.
 - **Demo video:** _TBD_
 
 ## Run it
@@ -59,6 +59,7 @@ docker compose up --build
 | `ANTHROPIC_API_KEY` | Intake triage and prescription structuring (Claude) |
 | `CLAUDE_MODEL` | Claude model id. Default: `claude-sonnet-5-5` |
 | `DEMO_MODE` | `auto` (default): use keys when set. `on`: force demo mode even with keys. `off`: same as `auto`; a missing key still falls back so the app never crashes. |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Optional shared visit store. Leave empty for Docker (in-memory). Needed on serverless hosts like Vercel, where requests can land on different instances. Vercel's Upstash integration sets `KV_REST_API_URL`/`KV_REST_API_TOKEN`, which also work. |
 
 Keys are read only in `app/api/*` server routes and are never sent to the browser. Never commit `.env`; it is in `.gitignore`.
 
@@ -96,6 +97,6 @@ data/                     hospitals, schemes, red-flag rules, demo script
 ## Limits and honest notes
 
 - Hospitals, rooms and OPD fees in `data/` are **demo data** for fictional hospitals.
-- Visits are kept in memory. Restarting the container clears them.
+- Visits are kept in memory in Docker (restarting the container clears them), or in Upstash Redis with a 24-hour expiry when its variables are set.
 - Medicine appearance comes from the doctor's dictation. The AI is told never to invent a colour or shape, and the doctor reviews the text before it reaches the patient.
 - The red-flag rules are keyword-based with simple negation handling ("सीने में दर्द नहीं है" does not fire; "साँस नहीं आ रही" does). They escalate only. They never clear a flag the AI raised.

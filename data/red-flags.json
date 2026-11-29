@@ -1,1 +1,58 @@
-{}
+{
+  "_comment": "Rule-based red flags. A flag fires when (a) any 'phrases' entry appears anywhere, or (b) within one clause, every group in 'groups' has a matching term AND the clause has no negation word. Matching is on normalised lowercase text (nukta removed, chandrabindu -> anusvara). Rules only ever escalate; the AI can add flags but never remove these.",
+  "negations": ["नहीं", "नहि", "नही", "ना", "न", "मत", "no", "not", "never", "nahi", "nahin", "nhi", "nai", "లేదు", "లేవు", "కాదు", "లేదండి"],
+  "clause_breaks": ["लेकिन", "मगर", "बस", "but", "only", "కానీ", "అయితే"],
+  "flags": [
+    {
+      "id": "chest_pain",
+      "label_en": "Chest pain / pressure",
+      "phrases": [],
+      "groups": [
+        ["सीने", "सीना", "छाती", "chest", "seene", "seena", "sine", "chhati", "chati", "ఛాతీ", "ఛాతి", "గుండె", "दिल", "heart"],
+        ["दर्द", "dard", "pain", "दबाव", "भारीपन", "जकड़", "जकड", "pressure", "tightness", "heavy", "నొప్పి", "బరువు", "పట్టేసినట్టు"]
+      ]
+    },
+    {
+      "id": "breathing",
+      "label_en": "Difficulty breathing",
+      "phrases": ["सांस नहीं आ", "सांस नही आ", "सांस नहीं ले पा", "saans nahi aa", "sans nahi aa", "can't breathe", "cannot breathe", "can not breathe", "unable to breathe", "not able to breathe", "ఊపిరి ఆడటం లేదు", "ఊపిరి ఆడట్లేదు", "ఊపిరి అందటం లేదు"],
+      "groups": [
+        ["सांस", "saans", "sans", "breath", "breathing", "breathless", "ఊపిరి", "శ్వాస", "ఆయాసం"],
+        ["तकलीफ", "दिक्कत", "फूल", "फूलती", "फूलना", "रुक", "परेशानी", "takleef", "phool", "dikkat", "short", "difficult", "difficulty", "trouble", "problem", "less", "ఇబ్బంది", "కష్టం", "కష్టంగా", "ఆడటం", "ఆయాసం"]
+      ]
+    },
+    {
+      "id": "unconscious",
+      "label_en": "Fainting / unconscious",
+      "phrases": ["होश नहीं", "hosh nahi", "not responding", "not waking", "స్పృహ లేదు"],
+      "groups": [["बेहोश", "behosh", "faint", "fainted", "unconscious", "passed out", "చక్కర్", "స్పృహ తప్పి", "కళ్ళు తిరిగి పడి", "సొమ్మసిల్లి"]]
+    },
+    {
+      "id": "stroke",
+      "label_en": "Stroke signs (face droop / weakness / speech)",
+      "phrases": ["बोल नहीं पा", "बोला नहीं जा", "आवाज नहीं निकल", "can't speak", "cannot speak", "slurred", "మాట రావడం లేదు", "మాట్లాడలేక"],
+      "groups": [["लकवा", "lakwa", "paralysis", "paralysed", "मुंह टेढा", "मुह टेढा", "face droop", "पक्षाघात", "एक तरफ सुन्न", "one side weak", "one side numb", "పక్షవాతం", "మూతి వంకర"]]
+    },
+    {
+      "id": "severe_bleeding",
+      "label_en": "Severe bleeding / vomiting blood",
+      "phrases": ["खून नहीं रुक", "खून बंद नहीं", "bleeding won't stop", "bleeding not stopping", "bleeding does not stop", "రక్తం ఆగడం లేదు"],
+      "groups": [
+        ["खून", "khoon", "khun", "blood", "bleeding", "रक्त", "రక్తం"],
+        ["उल्टी", "ulti", "vomit", "बहुत", "bahut", "heavy", "a lot", "lots", "ज्यादा", "jyada", "zyada", "వాంతి", "ఎక్కువ", "చాలా"]
+      ]
+    },
+    {
+      "id": "seizure",
+      "label_en": "Seizure / fits",
+      "phrases": [],
+      "groups": [["दौरा", "दौरे", "daura", "mirgi", "मिर्गी", "fits", "seizure", "convulsion", "ఫిట్స్", "మూర్ఛ"]]
+    },
+    {
+      "id": "poison_bite",
+      "label_en": "Poisoning / snake bite",
+      "phrases": [],
+      "groups": [["जहर", "zehar", "zahar", "poison", "कीटनाशक", "सांप", "saanp", "saap", "snake", "విషం", "పురుగుల మందు", "పాము"]]
+    }
+  ]
+}

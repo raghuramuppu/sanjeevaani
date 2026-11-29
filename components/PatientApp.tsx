@@ -1,20 +1,34 @@
 "use client";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import MicButton, { type MicState } from "./MicButton";
 import DemoBadge from "./DemoBadge";
-import { speak, startListening, stopSpeaking, type ListenSession } from "@/lib/client/voice";
+import EmergencyScreen from "./EmergencyScreen";
+import { canListen, speak, startListening, stopSpeaking, useHealth, type ListenSession } from "@/lib/client/voice";
 import { t } from "@/lib/i18n";
-import { LANGS, type Lang } from "@/lib/types";
+import { LANGS, type Lang, type Visit } from "@/lib/types";
+import script from "@/data/demo-script.json";
 
-type Step = "lang" | "talk";
+type Step = "lang" | "intake" | "emergency" | "insurance";
 
 export default function PatientApp() {
+  const health = useHealth();
   const [lang, setLang] = useState<Lang>("hi");
   const [step, setStep] = useState<Step>("lang");
+  const [visit, setVisit] = useState<Visit | null>(null);
   const [mic, setMic] = useState<MicState>("idle");
   const [prompt, setPrompt] = useState("");
   const [heard, setHeard] = useState("");
+  const [pending, setPending] = useState(""); // transcript awaiting ✓ / ↺
+  const [hintSpoken, setHintSpoken] = useState(false);
+  const [demoPath, setDemoPath] = useState<"normal" | "redflag">("normal");
+  const [isDemoVoice, setIsDemoVoice] = useState(false);
+  const [agentNote, setAgentNote] = useState("");
   const session = useRef<ListenSession | null>(null);
+  const answers = useRef(0);
+
+  useEffect(() => {
+    canListen().then((s) => setIsDemoVoice(s === "demo"));
+  }, [health]);
 
   const say = useCallback(async (text: string, l: Lang) => {
     setPrompt(text);
@@ -23,17 +37,33 @@ export default function PatientApp() {
     setMic((m) => (m === "speaking" ? "idle" : m));
   }, []);
 
-  const pickLang = (l: Lang) => {
+  const pickLang = async (l: Lang) => {
     setLang(l);
-    setStep("talk");
+    setMic("thinking");
+    const res = await fetch("/api/visit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lang: l }),
+    });
+    const v: Visit = await res.json();
+    setVisit(v);
+    answers.current = 0;
+    setStep("intake");
     say(t(l, "greet"), l);
+  };
+
+  const demoText = () => {
+    const list = script.sample_answers[demoPath][lang];
+    return list[Math.min(answers.current, list.length - 1)];
   };
 
   const onStart = async () => {
     stopSpeaking();
     setHeard("");
+    setPending("");
     setMic("listening");
     session.current = await startListening(lang, {
+      demoText: demoText(),
       onInterim: setHeard,
       onAutoStop: () => onStop(),
     });
@@ -45,20 +75,84 @@ export default function PatientApp() {
     if (!s) return;
     setMic("thinking");
     const r = await s.stop();
+    setMic("idle");
     if (!r.text) {
-      setMic("idle");
       say(t(lang, r.error === "mic_blocked" ? "micBlocked" : "didntHear"), lang);
       return;
     }
     setHeard(r.text);
-    setMic("idle");
-    // Phase 1: echo back what we heard.
-    say(`${t(lang, "youSaid")}: ${r.text}`, lang);
+    setPending(r.text);
+    if (!hintSpoken) {
+      setHintSpoken(true);
+      say(t(lang, "confirmHint"), lang);
+    }
   };
 
+  const send = async () => {
+    if (!visit || !pending) return;
+    const text = pending;
+    setPending("");
+    setMic("thinking");
+    answers.current++;
+    const task = step === "insurance" ? "insurance" : "intake";
+    try {
+      const res = await fetch("/api/agent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ task, visitId: visit.id, text }),
+      });
+      const out = await res.json();
+      if (!res.ok) throw new Error(out.error);
+      setVisit(out.visit);
+      setAgentNote(health?.agent === "claude" && out.agent === "demo" ? "Claude unavailable — demo mode" : "");
+      setHeard("");
+      setMic("idle");
+      if (out.step === "emergency") setStep("emergency");
+      else if (out.step === "insurance") setStep("insurance");
+      say(out.say, lang);
+    } catch {
+      setMic("idle");
+      say(t(lang, "didntHear"), lang);
+    }
+  };
+
+  const restart = () => {
+    stopSpeaking();
+    setStep("lang");
+    setVisit(null);
+    setHeard("");
+    setPending("");
+    setPrompt("");
+    setDemoPath("normal");
+  };
+
+  if (step === "emergency") {
+    return <EmergencyScreen lang={lang} onRepeat={() => speak(t(lang, "emergencySpoken"), lang)} onRestart={restart} />;
+  }
+
+  const status =
+    mic === "listening" ? t(lang, "listening") : mic === "thinking" ? t(lang, "thinking") : t(lang, "tapToSpeak");
+
   return (
-    <main className="mx-auto flex min-h-screen max-w-xl flex-col items-center gap-6 px-4 py-6 text-center">
-      <DemoBadge />
+    <main className="mx-auto flex min-h-screen max-w-xl flex-col items-center gap-5 px-4 py-5 text-center">
+      <DemoBadge
+        extra={
+          <>
+            {agentNote && <span className="rounded bg-yellow-200 px-2 py-1 font-medium text-yellow-950">{agentNote}</span>}
+            {health?.agent === "demo" && step === "intake" && answers.current === 0 && (
+              <button
+                type="button"
+                onClick={() => setDemoPath((p) => (p === "normal" ? "redflag" : "normal"))}
+                className={`rounded px-2 py-1 font-medium ${demoPath === "redflag" ? "bg-red-600 text-white" : "bg-gray-200"}`}
+              >
+                {t(lang, "demoEmergency")}
+                {demoPath === "redflag" ? " ✓" : ""}
+              </button>
+            )}
+          </>
+        }
+      />
+
       {step === "lang" && (
         <section className="flex w-full flex-1 flex-col items-center justify-center gap-6">
           <h1 className="text-4xl font-bold">{t("hi", "chooseLang")}</h1>
@@ -66,6 +160,7 @@ export default function PatientApp() {
             <button
               key={l}
               type="button"
+              disabled={mic === "thinking"}
               onClick={() => pickLang(l)}
               className={`w-full rounded-2xl px-6 py-6 text-4xl font-bold shadow-lg ${
                 l === "hi" ? "bg-green-700 text-white ring-8 ring-green-300" : "bg-gray-100 text-gray-900"
@@ -77,19 +172,34 @@ export default function PatientApp() {
         </section>
       )}
 
-      {step === "talk" && (
-        <section className="flex w-full flex-1 flex-col items-center justify-center gap-6">
-          <p className="text-3xl font-semibold leading-snug">{prompt}</p>
-          <MicButton state={mic} onStart={onStart} onStop={onStop} label={t(lang, "tapToSpeak")} />
-          <p className="text-2xl">
-            {mic === "listening" ? t(lang, "listening") : mic === "thinking" ? t(lang, "thinking") : t(lang, "tapToSpeak")}
+      {(step === "intake" || step === "insurance") && (
+        <section className="flex w-full flex-1 flex-col items-center justify-center gap-5">
+          <p className="text-3xl font-semibold leading-snug" aria-live="polite">
+            {prompt}
           </p>
-          {heard && (
-            <div className="w-full rounded-xl border-4 border-gray-300 p-4 text-left text-2xl">
+
+          {pending ? (
+            <div className="w-full rounded-2xl border-4 border-blue-300 bg-blue-50 p-4 text-left">
               <div className="text-lg text-gray-600">{t(lang, "youSaid")}</div>
-              {heard}
+              <div className="text-2xl font-medium">{pending}</div>
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <button type="button" onClick={send} className="rounded-xl bg-green-700 py-5 text-2xl font-bold text-white">
+                  ✓ {t(lang, "ok")}
+                </button>
+                <button type="button" onClick={onStart} className="rounded-xl bg-gray-200 py-5 text-2xl font-bold">
+                  ↺ {t(lang, "again")}
+                </button>
+              </div>
             </div>
+          ) : (
+            <>
+              <MicButton state={mic} onStart={onStart} onStop={onStop} label={t(lang, "tapToSpeak")} />
+              <p className="text-2xl">{status}</p>
+              {heard && <p className="w-full rounded-xl bg-gray-100 p-3 text-2xl">{heard}</p>}
+              {isDemoVoice && <p className="text-base text-gray-600">{t(lang, "demoHint")}</p>}
+            </>
           )}
+          <p className="text-lg text-gray-600">{t(lang, "notDiagnosis")}</p>
         </section>
       )}
     </main>

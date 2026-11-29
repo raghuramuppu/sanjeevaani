@@ -1,1 +1,109 @@
-{}
+{
+  "_comment": "Scripted demo mode (no Claude key). Persona: Savitri Devi, 64. 'normal' = burning in chest/stomach after meals (no red flag). 'redflag' = crushing chest pain -> 108.",
+  "patient": { "name": "Savitri Devi", "age": 64 },
+  "questions": {
+    "hi": [
+      "यह तकलीफ़ कितने दिन से है?",
+      "तकलीफ़ कितनी है — हल्की, ठीक-ठाक, या बहुत तेज़?",
+      "क्या बुखार है? क्या सीने में दर्द या साँस लेने में तकलीफ़ है?"
+    ],
+    "te": [
+      "ఈ ఇబ్బంది ఎన్ని రోజులుగా ఉంది?",
+      "ఎంత ఎక్కువగా ఉంది — కొంచెమా, మధ్యస్థమా, లేక చాలా ఎక్కువా?",
+      "జ్వరం ఉందా? ఛాతీలో నొప్పి లేదా ఊపిరి ఆడటంలో ఇబ్బంది ఉందా?"
+    ],
+    "en": [
+      "How many days have you had this problem?",
+      "How bad is it — mild, medium, or very bad?",
+      "Do you have fever? Any chest pain or trouble breathing?"
+    ]
+  },
+  "closing": {
+    "hi": "धन्यवाद। आपकी बात डॉक्टर तक पहुँचा दी है।",
+    "te": "ధన్యవాదాలు. మీ వివరాలు డాక్టర్ గారికి పంపించాను.",
+    "en": "Thank you. I have passed your details to the doctor."
+  },
+  "sample_answers": {
+    "normal": {
+      "hi": [
+        "खाना खाने के बाद पेट में और सीने में जलन होती है।",
+        "चार दिन से।",
+        "ठीक-ठाक है, बीच का।",
+        "बुखार नहीं है। सीने में दर्द भी नहीं है।",
+        "आयुष्मान कार्ड है।"
+      ],
+      "te": [
+        "భోజనం తర్వాత కడుపులో, ఛాతీలో మంట వస్తోంది.",
+        "నాలుగు రోజులుగా.",
+        "మధ్యస్థంగా ఉంది.",
+        "జ్వరం లేదు. ఛాతీ నొప్పి కూడా లేదు.",
+        "ఆయుష్మాన్ కార్డు ఉంది."
+      ],
+      "en": [
+        "I get burning in my stomach and chest after eating.",
+        "For four days.",
+        "Medium.",
+        "No fever. No chest pain either.",
+        "I have an Ayushman card."
+      ]
+    },
+    "redflag": {
+      "hi": ["सीने में बहुत तेज़ दर्द है, बाएँ हाथ तक जा रहा है, और पसीना आ रहा है।"],
+      "te": ["ఛాతీలో చాలా నొప్పిగా ఉంది, ఎడమ చేయి వరకు వస్తోంది, చెమటలు పడుతున్నాయి."],
+      "en": ["I have very bad chest pain going to my left arm, and I am sweating."]
+    }
+  },
+  "symptom_keywords": [
+    { "en": "Burning in chest / upper stomach", "dept": "General Medicine", "terms": ["जलन", "jalan", "burning", "acidity", "एसिडिटी", "మంట"] },
+    { "en": "Stomach complaint", "dept": "General Medicine", "terms": ["पेट", "pet ", "stomach", "abdomen", "gas", "गैस", "కడుపు"] },
+    { "en": "Fever", "dept": "General Medicine", "terms": ["बुखार", "bukhar", "fever", "జ్వరం"] },
+    { "en": "Cough / cold", "dept": "General Medicine", "terms": ["खांसी", "जुकाम", "cough", "cold", "దగ్గు", "జలుబు"] },
+    { "en": "Headache", "dept": "General Medicine", "terms": ["सिरदर्द", "सिर", "headache", "తలనొప్పి"] },
+    { "en": "Joint / back pain", "dept": "Orthopaedics", "terms": ["घुटन", "घुटने", "कमर", "जोड़", "जोड", "हड्डी", "knee", "back pain", "joint", "bone", "మోకాలు", "నడుము", "కీళ్ళ"] },
+    { "en": "Ear / nose / throat problem", "dept": "ENT", "terms": ["कान", "गला", "गले", "नाक", " ear", "throat", "nose", "చెవి", "గొంతు", "ముక్కు"] },
+    { "en": "Skin rash / itching", "dept": "Dermatology", "terms": ["खुजली", "दाने", "त्वचा", "rash", "itch", "skin", "దురద", "దద్దుర్లు"] },
+    { "en": "Eye problem", "dept": "Ophthalmology", "terms": ["आंख", "आँख", " eye", "vision", "धुंधला", "కన్ను", "కళ్ళు", "చూపు"] },
+    { "en": "Pregnancy / women's health", "dept": "Gynaecology", "terms": ["गर्भ", "माहवारी", "पीरियड", "pregnan", "period", "గర్భ", "నెలసరి"] },
+    { "en": "Child unwell", "dept": "Paediatrics", "terms": ["बच्चा", "बच्चे", "child", "baby", "పిల్ల", "పాప", "బాబు"] },
+    { "en": "Chest pain", "dept": "Cardiology", "terms": [] }
+  ],
+  "severity_terms": {
+    "severe": ["बहुत तेज", "बहुत ज्यादा", "असहनीय", "बर्दाश्त नहीं", "severe", "very bad", "unbearable", "terrible", "చాలా ఎక్కువ", "భరించలేని", "చాలా"],
+    "mild": ["हल्का", "हल्की", "थोड़ा", "थोडा", "mild", "a little", "slight", "కొంచెం", "తక్కువ"]
+  },
+  "prescription": {
+    "dictation_example": "Pantoprazole 40 mg, small yellow tablet, one before breakfast for 14 days. Antacid syrup, pink, two spoons after lunch and after dinner for 5 days. Avoid spicy food, eat small meals. Review in 14 days.",
+    "rx": {
+      "hi": {
+        "medicines": [
+          { "name": "Pantoprazole 40 mg", "form": "tablet", "looks_like": "छोटी पीली गोली", "dose": "1", "times": ["before breakfast"], "days": 14,
+            "patient_explanation": "छोटी पीली गोली — सुबह नाश्ते से पहले एक गोली, 14 दिन। यह पेट की जलन कम करने के लिए है।" },
+          { "name": "Antacid syrup", "form": "syrup", "looks_like": "गुलाबी सिरप", "dose": "2 चम्मच", "times": ["after lunch", "after dinner"], "days": 5,
+            "patient_explanation": "गुलाबी सिरप — दो चम्मच, दोपहर और रात के खाने के बाद, 5 दिन।" }
+        ],
+        "advice_patient_language": "तीखा और तला खाना कम खाएँ। थोड़ा-थोड़ा करके खाएँ। खाने के बाद तुरंत न लेटें।",
+        "follow_up_days": 14
+      },
+      "te": {
+        "medicines": [
+          { "name": "Pantoprazole 40 mg", "form": "tablet", "looks_like": "చిన్న పసుపు మాత్ర", "dose": "1", "times": ["before breakfast"], "days": 14,
+            "patient_explanation": "చిన్న పసుపు మాత్ర — ఉదయం టిఫిన్ ముందు ఒక మాత్ర, 14 రోజులు. ఇది కడుపు మంట తగ్గించడానికి." },
+          { "name": "Antacid syrup", "form": "syrup", "looks_like": "గులాబీ రంగు సిరప్", "dose": "2 చెంచాలు", "times": ["after lunch", "after dinner"], "days": 5,
+            "patient_explanation": "గులాబీ రంగు సిరప్ — రెండు చెంచాలు, మధ్యాహ్నం మరియు రాత్రి భోజనం తర్వాత, 5 రోజులు." }
+        ],
+        "advice_patient_language": "కారం, నూనె పదార్థాలు తగ్గించండి. కొంచెం కొంచెంగా తినండి. తిన్న వెంటనే పడుకోకండి.",
+        "follow_up_days": 14
+      },
+      "en": {
+        "medicines": [
+          { "name": "Pantoprazole 40 mg", "form": "tablet", "looks_like": "small yellow tablet", "dose": "1", "times": ["before breakfast"], "days": 14,
+            "patient_explanation": "Small yellow tablet — one in the morning before breakfast, for 14 days. It reduces stomach burning." },
+          { "name": "Antacid syrup", "form": "syrup", "looks_like": "pink syrup", "dose": "2 spoons", "times": ["after lunch", "after dinner"], "days": 5,
+            "patient_explanation": "Pink syrup — two spoons after lunch and after dinner, for 5 days." }
+        ],
+        "advice_patient_language": "Eat less spicy and fried food. Eat small meals. Do not lie down right after eating.",
+        "follow_up_days": 14
+      }
+    }
+  }
+}
